@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pebble-motion"
+version = "1.0.0"
+description = "Linear-time feasibility tests for pebble motion on graphs, with and without rotations"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Algorithmic Robotics and Control (ARC) Lab, Rutgers University" }]
+keywords = ["pebble motion", "multi-robot path planning", "15-puzzle", "permutation groups"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = []
+
+[project.optional-dependencies]
+viz = ["matplotlib>=3.5"]
+test = ["pytest>=7", "networkx>=2.8", "sympy>=1.9"]
+
+[project.urls]
+Homepage = "https://github.com/ru-arcl/pebble-motion"
+Demo = "https://ru-arcl.github.io/pebble-motion/"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

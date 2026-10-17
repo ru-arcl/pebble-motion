@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pebble motion on graphs</title>
+<meta name="description" content="Linear-time feasibility tests for pebble motion on graphs, with and without rotations: an interactive demo.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.5 5h3v14h-3zM13.5 5h3v14h-3z" fill="currentColor"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5.5v13L9.5 12z" fill="currentColor"/></symbol>
+    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5.5v13L14.5 12z" fill="currentColor"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.05-4.95M5 4.5V9h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4.5 9.5 9 5M5 9.5h9a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-yes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.5 3 3 6-6.5" fill="none" stroke="var(--on-status)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m8.5 8.5 7 7m0-7-7 7" fill="none" stroke="var(--on-status)" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<header class="site">
+  <div class="site-text">
+    <h1>Pebble motion on graphs</h1>
+    <p class="tagline">Is the goal reachable? Decided in linear time &mdash; with or without rotations.</p>
+  </div>
+  <div class="site-tools">
+    <a class="code-link" href="https://github.com/ru-arcl/pebble-motion">Code &amp; paper notes</a>
+    <button type="button" id="theme" class="btn ghost icon-only" aria-label="Theme: auto" title="Theme: auto">
+      <svg class="ico" aria-hidden="true"><use href="#i-auto"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="settings" aria-label="Example and mode">
+    <label class="field">
+      <span class="field-label">Map</span>
+      <select id="map"></select>
+    </label>
+    <fieldset class="segmented" id="mode">
+      <legend class="field-label">Moves</legend>
+      <div class="seg-row">
+        <label><input type="radio" name="mode" value="pmg" checked><span>Slides only (PMG)</span></label>
+        <label><input type="radio" name="mode" value="pmr"><span>With rotations (PMR)</span></label>
+      </div>
+    </fieldset>
+    <div class="toggles">
+      <label class="switch"><input type="checkbox" id="show-goal" checked><span>Show goal</span></label>
+      <label class="switch"><input type="checkbox" id="color-class" checked><span>Color by class</span></label>
+    </div>
+  </section>
+
+  <section class="stage-card" aria-label="Graph">
+    <div class="stage-head">
+      <h2 id="map-title">&nbsp;</h2>
+      <span id="badge" class="badge" aria-hidden="true"></span>
+    </div>
+    <div class="stage-wrap">
+      <div class="stage-scroll" id="stage-scroll">
+        <svg id="stage" role="group" tabindex="-1" aria-label="Graph with pebbles"></svg>
+      </div>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    </div>
+    <p id="scroll-hint" class="hint scroll-hint" hidden>The map is wider than the screen: swipe it sideways.</p>
+    <div class="playbar" role="group" aria-label="Playback">
+      <button type="button" id="play" class="btn primary" aria-label="Play">
+        <svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span class="btn-text">Play</span>
+      </button>
+      <button type="button" id="back" class="btn icon-only" aria-label="Step back" title="Step back (Left arrow)">
+        <svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>
+      </button>
+      <button type="button" id="fwd" class="btn icon-only" aria-label="Step forward" title="Step forward (Right arrow)">
+        <svg class="ico" aria-hidden="true"><use href="#i-fwd"/></svg>
+      </button>
+      <button type="button" id="reset" class="btn icon-only" aria-label="Reset" title="Reset (R)">
+        <svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg>
+      </button>
+      <button type="button" id="undo" class="btn icon-only" aria-label="Undo your last move" title="Undo your last move">
+        <svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg>
+      </button>
+      <div class="progress">
+        <span id="progress-text">move 0 / 0</span>
+        <div class="progress-track" aria-hidden="true"><div id="progress-bar"></div></div>
+      </div>
+      <label class="speed">
+        <span class="field-label">Speed</span>
+        <select id="speed" aria-label="Playback speed">
+          <option value="0.5">0.5&times;</option>
+          <option value="1" selected>1&times;</option>
+          <option value="2">2&times;</option>
+          <option value="4">4&times;</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Verdict">
+    <div id="verdict" class="card verdict" aria-live="polite" aria-atomic="true">
+      <div class="verdict-main">
+        <svg class="verdict-icon" aria-hidden="true"><use href="#i-yes"/></svg>
+        <div>
+          <p class="verdict-label">Current &rarr; goal</p>
+          <p id="verdict-title" class="verdict-title">&nbsp;</p>
+        </div>
+      </div>
+      <p class="verdict-case"><span class="case-chip" id="case-name"></span></p>
+      <p id="reason" class="reason"></p>
+    </div>
+    <div class="card">
+      <h3>Equivalence classes</h3>
+      <p class="hint">Pebbles in one class can trade places without disturbing the rest.</p>
+      <div id="classes" class="chips"></div>
+    </div>
+    <div class="card" id="groups-card" hidden>
+      <h3 id="groups-title">Blocks</h3>
+      <ul id="groups" class="groups"></ul>
+    </div>
+    <div class="card">
+      <h3>The idea</h3>
+      <p id="idea" class="idea"></p>
+      <p class="hint how">Click a pebble, then an adjacent empty vertex to slide it. With rotations on, click an
+        adjacent occupied vertex to turn a full cycle (click it again to try another cycle through that edge).
+        Keys: <kbd>Space</kbd> play, <kbd>&larr;</kbd> <kbd>&rarr;</kbd> step, <kbd>R</kbd> reset; <kbd>Tab</kbd>
+        into the graph, arrows move between vertices, <kbd>Enter</kbd> picks one.</p>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-foot">
+  <p>J. Yu, <em>A linear time algorithm for the feasibility of pebble motion on graphs</em>, arXiv:1301.2342 (2013)
+    &middot; J. Yu and D. Rus, <em>Pebble motion on graphs with rotations: efficient feasibility tests and planning
+    algorithms</em>, WAFR 2014. The verdict is recomputed in your browser after every move.</p>
+</footer>
+
+<script src="data/examples.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

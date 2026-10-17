@@ -1,0 +1,40 @@
+\begin{thebibliography}{1}
+
+\bibitem{AulMonParPer99}
+V.~Auletta, A.~Monti, M.~Parente, and P.~Persiano.
+\newblock A linear-time algorithm for the feasbility of pebble motion on trees.
+\newblock {\em Algorithmica}, 23:223--245, 1999.
+
+\bibitem{GorHas10}
+G.~Goraly and R.~Hassin.
+\newblock Multi-color pebble motion on graph.
+\newblock {\em Algorithmica}, 58:610--636, 2010.
+
+\bibitem{KorMilSpi84}
+D.~Kornhauser, G.~Miller, and P.~Spirakis.
+\newblock Coordinating pebble motion on graphs, the diameter of permutation
+  groups, and applications.
+\newblock In {\em Proceedings of the 25th Annual Symposium on Foundations of
+  Computer Science (FOCS '84)}, pages 241--250, 1984.
+
+\bibitem{Loy59}
+S.~Loyd.
+\newblock {\em Mathematical Puzzles of Sam Loyd}.
+\newblock Dover, New York, 1959.
+
+\bibitem{Sto1879}
+E.~W. Story.
+\newblock Note on the `15' puzzle.
+\newblock {\em American Journal of Mathematics}, 2:399--404, 1879.
+
+\bibitem{Tar72}
+R.~E. Tarjan.
+\newblock Depth-first search and linear graph algorithms.
+\newblock {\em SIAM Journal on Computing}, 1(2):140--160, 1972.
+
+\bibitem{Wil74}
+R.~M. Wilson.
+\newblock Graph puzzles, homotopy, and the alternating group.
+\newblock {\em Journal of Combinatorial Theory (B)}, 16:86--96, 1974.
+
+\end{thebibliography}
