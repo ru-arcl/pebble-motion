@@ -1,4 +1,4 @@
-# A Study of Pebble Motion on Graphs 
+# A Study of Pebble Motion on Graphs, with Rotations
 
 **Can labeled pebbles on a graph reach a goal arrangement? Decided in linear time, with or without rotations.**
 
